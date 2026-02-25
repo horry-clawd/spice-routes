@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Spice Routes — Where Flavor Shaped the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Thai:wght@400;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--saffron:#e6a817;--cinnamon:#d2691e;--cardamom:#4a7c59;--pepper:#2d1810;
+--clove:#8b4513;--turmeric:#e8b004;--frankincense:#c9a96e;--nutmeg:#7b3f00;
+--bg:#0d0a07;--surface:#1a1510;--surface2:#2a2218;--text:#f0e6d6;
+--text-dim:#a89880;--gold:#d4a843;--accent:#e6a817;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;min-height:100vh}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.container{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:20px}
+
+/* Hero */
+.hero{text-align:center;padding:80px 20px 60px;position:relative}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;color:var(--saffron);margin-bottom:12px;letter-spacing:2px}
+.hero .subtitle{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.5vw,1.4rem);color:var(--text-dim);font-style:italic;margin-bottom:30px}
+.hero .intro{max-width:700px;margin:0 auto;font-size:0.95rem;line-height:1.8;color:var(--text-dim)}
+
+/* Map Section */
+.map-section{margin:50px 0;position:relative}
+.map-container{position:relative;width:100%;aspect-ratio:2/1;background:var(--surface);border-radius:16px;border:1px solid rgba(212,168,67,0.15);overflow:hidden;cursor:crosshair}
+.map-container svg{width:100%;height:100%}
+.map-hint{text-align:center;margin-top:12px;font-size:0.8rem;color:var(--text-dim);font-style:italic}
+
+/* Route Filters */
+.route-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px 0}
+.route-btn{padding:8px 20px;border-radius:20px;border:1px solid rgba(212,168,67,0.3);background:transparent;color:var(--text-dim);font-family:'Inter',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.3s}
+.route-btn:hover,.route-btn.active{background:rgba(212,168,67,0.15);color:var(--saffron);border-color:var(--saffron)}
+
+/* Spice Grid */
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,2.8rem);text-align:center;color:var(--saffron);margin:60px 0 10px}
+.section-subtitle{text-align:center;color:var(--text-dim);font-size:0.9rem;margin-bottom:40px;font-style:italic}
+.spice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:60px}
+.spice-card{background:var(--surface);border:1px solid rgba(212,168,67,0.12);border-radius:14px;padding:28px;cursor:pointer;transition:all 0.4s;position:relative;overflow:hidden}
+.spice-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-color,var(--saffron));opacity:0.6;transition:opacity 0.3s}
+.spice-card:hover{transform:translateY(-4px);border-color:rgba(212,168,67,0.3);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.spice-card:hover::before{opacity:1}
+.spice-emoji{font-size:2.5rem;margin-bottom:12px}
+.spice-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.spice-latin{font-size:0.8rem;color:var(--text-dim);font-style:italic;margin-bottom:12px}
+.spice-origin{font-size:0.85rem;color:var(--gold);margin-bottom:10px}
+.spice-teaser{font-size:0.85rem;color:var(--text-dim);line-height:1.6}
+.spice-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.spice-tag{font-size:0.7rem;padding:3px 10px;border-radius:10px;background:rgba(212,168,67,0.08);color:var(--text-dim);border:1px solid rgba(212,168,67,0.1)}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:100;justify-content:center;align-items:flex-start;padding:40px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid rgba(212,168,67,0.2);border-radius:16px;max-width:800px;width:100%;padding:40px;position:relative;animation:modalIn 0.4s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:16px;right:20px;font-size:1.5rem;color:var(--text-dim);cursor:pointer;background:none;border:none;transition:color 0.2s;z-index:1}
+.modal-close:hover{color:var(--saffron)}
+.modal-emoji{font-size:3.5rem;margin-bottom:16px}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:var(--saffron);margin-bottom:4px}
+.modal-latin{font-size:0.9rem;color:var(--text-dim);font-style:italic;margin-bottom:24px}
+
+.modal-section{margin-bottom:28px}
+.modal-section h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid rgba(212,168,67,0.15)}
+.modal-section p,.modal-section li{font-size:0.9rem;line-height:1.8;color:var(--text-dim)}
+.modal-section ul{list-style:none;padding:0}
+.modal-section li{padding:6px 0;padding-left:20px;position:relative}
+.modal-section li::before{content:'•';position:absolute;left:0;color:var(--saffron)}
+
+/* Etymology table */
+.etym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.etym-item{background:var(--surface2);border-radius:10px;padding:14px;border:1px solid rgba(212,168,67,0.08)}
+.etym-lang{font-size:0.75rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.etym-word{font-size:1.2rem;color:var(--text);margin-bottom:2px}
+.etym-script{font-size:1.1rem;color:var(--text);opacity:0.8;margin-bottom:4px;font-family:'Noto Naskh Arabic','Noto Sans Devanagari','Noto Sans Thai','Noto Serif SC',serif}
+.etym-note{font-size:0.75rem;color:var(--text-dim);font-style:italic}
+
+/* Timeline */
+.timeline{position:relative;padding-left:30px;margin:20px 0}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:rgba(212,168,67,0.2)}
+.timeline-item{position:relative;margin-bottom:20px;padding-left:20px}
+.timeline-item::before{content:'';position:absolute;left:-26px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--saffron);border:2px solid var(--bg)}
+.timeline-date{font-size:0.8rem;color:var(--gold);font-weight:600;margin-bottom:4px}
+.timeline-text{font-size:0.85rem;color:var(--text-dim);line-height:1.6}
+
+/* Quote */
+.quote-block{background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 10px 10px 0;padding:20px 24px;margin:20px 0;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;color:var(--text);line-height:1.7}
+.quote-attr{font-size:0.85rem;color:var(--text-dim);font-style:normal;margin-top:8px;display:block}
+
+/* Footer */
+.footer{text-align:center;padding:40px 20px 60px;color:var(--text-dim);font-size:0.8rem}
+.footer a{color:var(--gold);text-decoration:none}
+
+/* Responsive */
+@media(max-width:768px){
+  .spice-grid{grid-template-columns:1fr}
+  .modal{padding:24px}
+  .etym-grid{grid-template-columns:1fr}
+  .hero{padding:50px 20px 40px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="container">
+  <div class="hero">
+    <h1>🌶️ The Spice Routes</h1>
+    <div class="subtitle">Where Flavor Shaped the World</div>
+    <p class="intro">For millennia, tiny seeds, dried bark, and fragrant resins pulled civilizations together — launching armadas, toppling empires, funding cathedrals, and leaving their fingerprints in every language on earth. This is the story of how flavor moved the world.</p>
+  </div>
+
+  <div class="map-section">
+    <div class="map-container" id="mapContainer">
+      <svg id="routeMap" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+        <!-- Simplified world map paths -->
+        <defs>
+          <radialGradient id="glow"><stop offset="0%" stop-color="#e6a817" stop-opacity="0.3"/><stop offset="100%" stop-color="#e6a817" stop-opacity="0"/></radialGradient>
+          <filter id="routeGlow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- Continents (simplified) -->
+        <g id="continents" fill="#1a1510" stroke="rgba(212,168,67,0.15)" stroke-width="0.5">
+          <!-- Europe -->
+          <path d="M440,80 L460,75 L500,80 L520,90 L530,100 L525,120 L510,130 L500,125 L480,140 L470,145 L460,135 L450,140 L440,130 L435,115 L430,100 Z"/>
+          <!-- Africa -->
+          <path d="M430,150 L470,145 L500,150 L520,160 L530,180 L535,210 L530,250 L520,280 L500,300 L480,310 L460,305 L445,280 L435,250 L430,220 L425,190 L420,165 Z"/>
+          <!-- Asia -->
+          <path d="M530,60 L580,55 L640,60 L700,70 L750,90 L770,110 L780,140 L770,160 L740,170 L720,180 L700,190 L680,185 L660,175 L640,180 L620,175 L600,165 L580,155 L560,150 L540,140 L530,120 L525,100 L530,80 Z"/>
+          <!-- India -->
+          <path d="M620,175 L640,180 L650,200 L645,230 L630,250 L615,240 L605,215 L600,190 L610,180 Z"/>
+          <!-- SE Asia -->
+          <path d="M700,190 L720,180 L740,185 L750,200 L745,220 L730,230 L715,225 L705,210 Z"/>
+          <!-- Indonesia -->
+          <path d="M720,240 L740,235 L755,240 L770,245 L780,250 L775,258 L760,260 L740,255 L725,250 Z"/>
+          <path d="M785,248 L800,245 L815,250 L810,258 L795,260 Z"/>
+          <!-- China -->
+          <path d="M700,70 L750,90 L770,110 L760,130 L740,140 L720,135 L700,140 L690,130 L680,115 L685,95 Z"/>
+          <!-- Middle East -->
+          <path d="M530,120 L560,115 L580,125 L590,140 L580,155 L560,150 L540,145 L530,135 Z"/>
+          <!-- Americas (background) -->
+          <path d="M100,60 L140,50 L180,55 L200,70 L210,90 L215,120 L210,150 L200,180 L180,200 L160,210 L150,230 L155,260 L160,290 L150,320 L135,340 L120,330 L110,300 L100,260 L95,220 L90,180 L85,140 L90,100 Z" opacity="0.4"/>
+        </g>
+        <!-- Trade routes -->
+        <g id="routes" filter="url(#routeGlow)">
+          <!-- Maritime Spice Route: Moluccas → India → Arabia → Venice -->
+          <path class="route" data-route="maritime" d="M780,250 C750,230 730,220 700,200 C670,185 640,190 620,200 C600,210 580,220 560,210 C540,200 530,180 510,165 C490,155 475,150 460,142" fill="none" stroke="#e6a817" stroke-width="2" stroke-dasharray="6,4" opacity="0"/>
+          <!-- Silk Road: China → Central Asia → Mediterranean -->
+          <path class="route" data-route="silk" d="M730,100 C700,95 680,100 650,105 C620,110 600,120 580,125 C560,130 540,128 520,120 C500,115 480,118 460,125 C450,130 445,135 440,130" fill="none" stroke="#d2691e" stroke-width="2" stroke-dasharray="6,4" opacity="0"/>
+          <!-- Incense Route: Arabia → Egypt/Mediterranean -->
+          <path class="route" data-route="incense" d="M570,165 C560,155 545,148 530,140 C520,135 510,138 500,140 C490,142 475,145 460,142" fill="none" stroke="#c9a96e" stroke-width="2" stroke-dasharray="6,4" opacity="0"/>
+          <!-- Portuguese Route: around Africa -->
+          <path class="route" data-route="portuguese" d="M780,250 C750,260 720,265 690,255 C660,245 640,240 620,235 C590,230 560,235 530,250 C510,260 490,280 475,300 C460,310 445,295 435,270 C425,245 420,210 425,180 C430,165 440,148 455,140" fill="none" stroke="#4a7c59" stroke-width="2" stroke-dasharray="6,4" opacity="0"/>
+        </g>
+        <!-- City markers -->
+        <g id="cities">
+          <g class="city" data-name="Venice" transform="translate(470,125)"><circle r="4" fill="#e6a817"/><circle r="8" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#e6a817" font-size="8" font-family="Inter">Venice</text></g>
+          <g class="city" data-name="Constantinople" transform="translate(515,112)"><circle r="4" fill="#e6a817"/><circle r="8" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#e6a817" font-size="8" font-family="Inter">Constantinople</text></g>
+          <g class="city" data-name="Alexandria" transform="translate(500,148)"><circle r="3.5" fill="#d2691e"/><circle r="7" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#d2691e" font-size="7" font-family="Inter">Alexandria</text></g>
+          <g class="city" data-name="Aden" transform="translate(555,190)"><circle r="3.5" fill="#c9a96e"/><circle r="7" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#c9a96e" font-size="7" font-family="Inter">Aden</text></g>
+          <g class="city" data-name="Calicut" transform="translate(620,220)"><circle r="4" fill="#e6a817"/><circle r="8" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#e6a817" font-size="8" font-family="Inter">Calicut</text></g>
+          <g class="city" data-name="Ceylon" transform="translate(635,240)"><circle r="3.5" fill="#d2691e"/><circle r="7" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#d2691e" font-size="7" font-family="Inter">Ceylon</text></g>
+          <g class="city" data-name="Malacca" transform="translate(715,215)"><circle r="4" fill="#4a7c59"/><circle r="8" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#4a7c59" font-size="8" font-family="Inter">Malacca</text></g>
+          <g class="city" data-name="Moluccas" transform="translate(785,248)"><circle r="4" fill="#e6a817"/><circle r="8" fill="url(#glow)"/><text y="16" text-anchor="middle" fill="#e6a817" font-size="8" font-family="Inter">Moluccas</text></g>
+          <g class="city" data-name="Xi'an" transform="translate(710,100)"><circle r="3.5" fill="#d2691e"/><circle r="7" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#d2691e" font-size="7" font-family="Inter">Xi'an</text></g>
+          <g class="city" data-name="Samarkand" transform="translate(610,100)"><circle r="3.5" fill="#d2691e"/><circle r="7" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#d2691e" font-size="7" font-family="Inter">Samarkand</text></g>
+          <g class="city" data-name="Lisbon" transform="translate(415,128)"><circle r="3.5" fill="#4a7c59"/><circle r="7" fill="url(#glow)"/><text y="-10" text-anchor="middle" fill="#4a7c59" font-size="7" font-family="Inter">Lisbon</text></g>
+          <g class="city" data-name="Zanzibar" transform="translate(525,260)"><circle r="3" fill="#c9a96e"/><circle r="6" fill="url(#glow)"/><text y="14" text-anchor="middle" fill="#c9a96e" font-size="7" font-family="Inter">Zanzibar</text></g>
+        </g>
+      </svg>
+    </div>
+    <p class="map-hint">Click the route buttons below to illuminate ancient trade paths</p>
+    <div class="route-filters">
+      <button class="route-btn" data-route="maritime" onclick="toggleRoute('maritime')">🚢 Maritime Spice Route</button>
+      <button class="route-btn" data-route="silk" onclick="toggleRoute('silk')">🐪 Silk Road</button>
+      <button class="route-btn" data-route="incense" onclick="toggleRoute('incense')">🪔 Incense Route</button>
+      <button class="route-btn" data-route="portuguese" onclick="toggleRoute('portuguese')">⛵ Portuguese Sea Route</button>
+      <button class="route-btn" data-route="all" onclick="toggleRoute('all')">✦ Show All</button>
+    </div>
+  </div>
+
+  <h2 class="section-title">The Cabinet of Spices</h2>
+  <p class="section-subtitle">Click any spice to explore its journey through history, language, and civilization</p>
+  <div class="spice-grid" id="spiceGrid"></div>
+
+  <div class="quote-block">
+    "The history of the world is bound up with the history of spices. When the tomb of Tutankhamun was opened in 1922, among the treasures were vials of cinnamon and pepper — still fragrant after 3,000 years."
+    <span class="quote-attr">— Jack Turner, Spice: The History of a Temptation</span>
+  </div>
+
+  <div class="footer">
+    <p>A <a href="https://mstruschka.com/horry/">Horry's Lab</a> nightly build 🦝</p>
+    <p style="margin-top:8px">February 25, 2026</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+// Spice data
+const SPICES = [
+  {
+    id:'pepper', emoji:'🌶️', name:'Black Pepper', latin:'Piper nigrum',
+    origin:'Malabar Coast, Kerala, India',
+    color:'#2d1810',
+    teaser:'Once worth its weight in gold. Roman soldiers were paid in it. The spice that launched the Age of Exploration.',
+    tags:['India','Maritime Route','Currency','Medicine'],
+    etymology:[
+      {lang:'Sanskrit',word:'pippalī',script:'पिप्पली',note:'From "pippalī" — long pepper, the original'},
+      {lang:'Tamil',word:'milagu',script:'மிளகு',note:'Dravidian root, possibly pre-Sanskrit'},
+      {lang:'Greek',word:'péperi',script:'πέπερι',note:'Borrowed from Sanskrit via trade'},
+      {lang:'Latin',word:'piper',script:'piper',note:'From Greek — entered all Romance languages'},
+      {lang:'Arabic',word:'filfil',script:'فلفل',note:'Likely from Sanskrit pippalī via Prakrit'},
+      {lang:'Thai',word:'prik thai',script:'พริกไทย',note:'Literally "Thai chili" — distinguishes from New World peppers'},
+      {lang:'Malay',word:'lada',script:'lada',note:'Indigenous term, predating Sanskrit contact'},
+      {lang:'Chinese',word:'hújiāo',script:'胡椒',note:'"Barbarian pepper" — hú = foreign/Central Asian'},
+    ],
+    history:`Black pepper is the king of spices — not because it's the rarest, but because it changed everything. Native to the Malabar Coast of Kerala, pepper was traded to Egypt by at least 2000 BCE. Peppercorns were found stuffed in the nostrils of Ramesses II's mummy (1213 BCE) — part of the embalming ritual.\n\nRome's appetite for pepper was insatiable. Pliny the Elder complained that India was draining the empire of 50 million sesterces per year for spices. When Alaric the Visigoth sacked Rome in 410 CE, he demanded 3,000 pounds of pepper as ransom — pepper literally bought the fall of Rome time.\n\nIn medieval Europe, pepper was so valuable it served as currency. The term "peppercorn rent" (a nominal token payment) survives to this day — once, a single peppercorn was genuinely valuable. The German word "Pfeffersack" (pepper sack) became slang for a wealthy merchant.\n\nThe quest for a sea route to the pepper gardens of India drove Vasco da Gama around Africa in 1498. When asked what he sought in India, his answer was blunt: "Christians and spices." The entire Age of Exploration — Columbus, da Gama, Magellan — was funded by the promise of pepper.`,
+    medicine:'Ayurveda considers black pepper one of the "trikatu" (three pungents) — essential for digestive fire (agni). Piperine increases bioavailability of curcumin by 2000%. Used in Traditional Chinese Medicine to warm the stomach and expel cold.',
+    surprise:'The word "pepper" traveled: Sanskrit pippalī → Greek péperi → Latin piper → Old English pipor → Middle English peper. But here\'s the twist: when Columbus found chili peppers in the Americas, he called them "pepper" because that was the most valuable spice he knew. Two completely unrelated plants, forever linked by one word and one man\'s wishful thinking.'
+  },
+  {
+    id:'cinnamon', emoji:'🪵', name:'Cinnamon', latin:'Cinnamomum verum',
+    origin:'Sri Lanka (Ceylon)',
+    color:'#d2691e',
+    teaser:'The bark that Pharaohs burned for the gods. Medieval Europeans believed it grew in Paradise, guarded by winged serpents.',
+    tags:['Sri Lanka','Incense Route','Sacred','Portuguese'],
+    etymology:[
+      {lang:'Hebrew',word:'qinnāmōn',script:'קִנָּמוֹן',note:'Appears in Exodus 30:23 — holy anointing oil'},
+      {lang:'Greek',word:'kinnámōmon',script:'κιννάμωμον',note:'From Hebrew/Phoenician, via trade'},
+      {lang:'Arabic',word:'qirfa',script:'قرفة',note:'From "qrf" — to peel (bark peeling)'},
+      {lang:'Sanskrit',word:'tvak',script:'त्वक्',note:'"Skin/bark" — the literal description'},
+      {lang:'Tamil',word:'kaṟuvā',script:'கறுவா',note:'Indigenous Dravidian name for the bark'},
+      {lang:'Sinhala',word:'kuruṇdu',script:'කුරුඳු',note:'Sri Lankan origin — the true source'},
+      {lang:'Thai',word:'ob choei',script:'อบเชย',note:'"Fragrant bark" — ob = aromatic, choei = cinnamon'},
+      {lang:'Malay',word:'kayu manis',script:'kayu manis',note:'"Sweet wood" — poetic and literal'},
+    ],
+    history:`Cinnamon is the spice of the sacred. In Exodus 30:23, God commands Moses to make holy anointing oil with qinnāmōn (קִנָּמוֹן). Egyptian priests used it for embalming — it appears in records from 2000 BCE. The Romans burned it at funerals; Emperor Nero reportedly burned a year's supply at his wife Poppaea's funeral in 65 CE as an extravagant gesture of grief (or guilt — he may have kicked her to death).\n\nThe ancient supply chain was the world's best-kept trade secret. Arab merchants deliberately spread wild stories to protect their monopoly: Herodotus recorded their tale that cinnamon grew in a lake guarded by bat-like creatures, and that giant birds carried cinnamon sticks to their nests on sheer cliffs — the only way to get it was to lure the birds with heavy bait that would break their nests.\n\nThe truth was simpler and more remarkable: real cinnamon (Cinnamomum verum) grows only in Sri Lanka. The Portuguese arrived in 1505 and immediately seized control. The Dutch took it from them in 1658. The British took it from the Dutch in 1796. Three colonial empires, all fighting over one island's bark.\n\nWhat most people use today is actually cassia (Cinnamomum cassia) from China — cheaper, stronger, slightly different chemistry. True Ceylon cinnamon is delicate, complex, and contains far less coumarin (a liver toxin present in cassia). The distinction matters.`,
+    medicine:'Cinnamon regulates blood sugar — studies show it improves insulin sensitivity. Ceylon cinnamon is preferred because cassia contains high coumarin levels. Used in Ayurveda for kapha dosha, and in TCM as "ròu guì" (肉桂) to warm the kidneys and fortify yang.',
+    surprise:'The Phoenicians controlled the cinnamon trade for centuries without anyone in the Mediterranean knowing where it came from. They created an elaborate fiction of an African source — and it worked so well that "cinnamon" entered Greek and Hebrew probably via Phoenician, from a word that may ultimately trace to Malay "kayu manis" (sweet wood), making it one of the earliest Austronesian loanwords in a Semitic language.'
+  },
+  {
+    id:'saffron', emoji:'🌸', name:'Saffron', latin:'Crocus sativus',
+    origin:'Iran / Eastern Mediterranean',
+    color:'#e6a817',
+    teaser:'The most expensive spice on earth. 150,000 flowers for a single kilogram. Wars were fought over these tiny red threads.',
+    tags:['Iran','Silk Road','Luxury','Sacred'],
+    etymology:[
+      {lang:'Arabic',word:'zaʿfarān',script:'زعفران',note:'From "aṣfar" (أصفر) — yellow. The color IS the name'},
+      {lang:'Persian',word:'zaʿfarān',script:'زعفران',note:'Shared root — Iran produces 90% of world supply'},
+      {lang:'Sanskrit',word:'kuṅkuma',script:'कुङ्कुम',note:'Distinct root — used in Hindu worship (tilaka)'},
+      {lang:'Thai',word:'ya faran',script:'หญ้าฝรั่น',note:'"Foreign herb" — fàràng via Persian/Arabic'},
+      {lang:'Greek',word:'krokos',script:'κρόκος',note:'From Semitic — giving us "crocus"'},
+      {lang:'Spanish',word:'azafrán',script:'azafrán',note:'Arabic al-zaʿfarān → Spanish — Moorish legacy'},
+      {lang:'Hindi',word:'kesar',script:'केसर',note:'Kashmiri saffron — the most prized variety'},
+      {lang:'Chinese',word:'fān hóng huā',script:'番紅花',note:'"Foreign red flower" — fān = foreign'},
+    ],
+    history:`Saffron is the world's most expensive spice by weight — more valuable than gold in many historical periods. Each crocus flower produces only three stigma threads, and they must be hand-picked at dawn during a harvest window of just two weeks. It takes 150,000 flowers to produce a single kilogram.\n\nThe plant cannot reproduce on its own — it's a sterile triploid that can only be propagated by dividing corms. Every saffron crocus alive today was planted by human hands. This means saffron cultivation is one of the oldest continuous human-plant partnerships, dating back at least 3,500 years.\n\nIran produces over 90% of the world's saffron, primarily in the Khorasan province. The 14th-century "Saffron War" saw Basel nobleman raid a shipment of saffron destined for Basel, triggering an actual armed conflict that lasted 14 weeks.\n\nIn Kashmir, saffron fields (called "pampore") have been cultivated for over 2,500 years. Alexander the Great supposedly used saffron in his baths after battle, believing it healed wounds. Cleopatra is said to have used saffron-infused baths for its cosmetic and aphrodisiac properties.\n\nThe Mughal emperors dyed their robes with saffron — the color became synonymous with renunciation in Hindu and Buddhist traditions, which is why Buddhist monks' robes are "saffron-colored" (though today most use turmeric as a cheaper dye).`,
+    medicine:'Saffron contains crocin and safranal, which show significant antidepressant effects — clinical trials show it comparable to fluoxetine (Prozac) for mild-to-moderate depression. Also used for memory enhancement, PMS relief, and as an antioxidant. In Unani medicine (Greco-Islamic), it is considered a heart tonic.',
+    surprise:'Buddhist monks\' "saffron robes" are one of history\'s great misnomers. Real saffron was far too expensive to dye cloth with — monks actually used turmeric, jackfruit wood, or other cheap yellow dyes. The association stuck because saffron was the most famous yellow substance. The Pali word for the robe color is "kāsāya" (काषाय), meaning "impure/discolored" — referring to the practice of dyeing discarded cloth to make it humble.'
+  },
+  {
+    id:'clove', emoji:'🫚', name:'Cloves', latin:'Syzygium aromaticum',
+    origin:'Maluku Islands (Moluccas), Indonesia',
+    color:'#8b4513',
+    teaser:'So rare that they grew on only five tiny islands in the entire world. Empires drowned thousands of sailors to control them.',
+    tags:['Indonesia','Moluccas','Portuguese','Dutch VOC'],
+    etymology:[
+      {lang:'Latin',word:'clavus',script:'clāvus',note:'"Nail" — the dried bud looks exactly like an iron nail'},
+      {lang:'French',word:'clou',script:'clou',note:'From Latin clavus — "clou de girofle" (nail of clove)'},
+      {lang:'Arabic',word:'qaranful',script:'قرنفل',note:'From Greek "karyophyllon" via trade routes'},
+      {lang:'Sanskrit',word:'lavaṅga',script:'लवङ्ग',note:'Ancient name — suggests early Indian contact'},
+      {lang:'Malay',word:'cengkeh',script:'cengkeh',note:'Indigenous — the Moluccas are home'},
+      {lang:'Thai',word:'kan phlu',script:'กานพลู',note:'From Sanskrit lavaṅga → Khmer → Thai'},
+      {lang:'Chinese',word:'dīng xiāng',script:'丁香',note:'"Nail fragrance" — same nail metaphor as Latin'},
+      {lang:'Tamil',word:'kirāmpu',script:'கிராம்பு',note:'From Sanskrit — cloves reached Tamil Nadu by 200 BCE'},
+    ],
+    history:`For most of human history, cloves grew in exactly one place: five tiny volcanic islands in the Maluku archipelago of eastern Indonesia — Ternate, Tidore, Moti, Makian, and Bacan. Nowhere else on earth. This geographical accident made these specks of land among the most fought-over territory in history.\n\nCloves reached China by the 3rd century BCE — Han Dynasty courtiers chewed them to sweeten their breath before addressing the emperor. They reached Rome by the 1st century CE, traveling through a chain of traders so long that no single person knew the entire route.\n\nThe Portuguese arrived in the Moluccas in 1512 and tried to seize the monopoly. The Spanish came from the other direction (Magellan's voyage was really about cloves, not circumnavigation — he died before getting there). The Dutch East India Company (VOC) eventually won, establishing one of history's most brutal monopolies.\n\nThe VOC's clove policy was chillingly systematic: they destroyed all clove trees outside their direct control, burning entire forests on islands they didn't manage. They enforced death sentences for unauthorized clove cultivation or trade. A Frenchman named Pierre Poivre (literally "Peter Pepper") finally smuggled clove seedlings out in 1770, breaking the monopoly.\n\nToday, Indonesia still produces the most cloves — but mainly for kretek cigarettes. Over 90% of Indonesia's clove harvest goes into tobacco products, not food.`,
+    medicine:'Eugenol, the main compound in clove oil, is one of nature\'s most powerful anesthetics and antiseptics — dentists still use it today. It\'s anti-inflammatory, antifungal, and antibacterial. In Ayurveda, cloves (lavaṅga) treat kapha and vata disorders. In TCM, "dīng xiāng" warms the kidneys and calms nausea.',
+    surprise:'The word "Moluccas" itself may derive from Arabic "Jazirat al-Mulūk" (جزيرة الملوك) — "Islands of the Kings." These tiny volcanic specks were known as the "Spice Islands" and were literally the most valuable real estate on earth for centuries. Magellan\'s famous circumnavigation (1519-1522) was NOT primarily about proving the earth was round — it was a commercial mission to reach the Moluccas by sailing west, avoiding Portuguese-controlled eastern routes.'
+  },
+  {
+    id:'turmeric', emoji:'🟡', name:'Turmeric', latin:'Curcuma longa',
+    origin:'Indian Subcontinent',
+    color:'#e8b004',
+    teaser:'The golden root that colors Buddhist robes, Hindu ceremonies, and modern supplement shelves. Sacred before it was superfood.',
+    tags:['India','Ayurveda','Sacred','Medicine'],
+    etymology:[
+      {lang:'Sanskrit',word:'haridrā',script:'हरिद्रा',note:'"Yellow one" — hari = golden/yellow'},
+      {lang:'Tamil',word:'mañcaḷ',script:'மஞ்சள்',note:'From Dravidian root for "yellow" — possibly older than Sanskrit name'},
+      {lang:'Arabic',word:'kurkum',script:'كركم',note:'Likely from Sanskrit — root of English "curcumin"'},
+      {lang:'Persian',word:'zardchūbeh',script:'زردچوبه',note:'"Yellow wood" — zard = yellow + chūb = wood'},
+      {lang:'Thai',word:'khamin',script:'ขมิ้น',note:'From Khmer — used in Thai cooking and Buddhist ceremonies'},
+      {lang:'Malay',word:'kunyit',script:'kunyit',note:'Indigenous Austronesian term'},
+      {lang:'Chinese',word:'jiāng huáng',script:'薑黃',note:'"Ginger yellow" — accurate botanical description'},
+      {lang:'Hindi',word:'haldī',script:'हल्दी',note:'From Sanskrit haridrā — everyday kitchen name'},
+    ],
+    history:`Turmeric's story begins in the sacred, not the culinary. In Vedic India (1500 BCE+), turmeric was associated with the sun, fertility, and purity. The "haldi ceremony" before Hindu weddings — where turmeric paste is applied to bride and groom — dates back millennia and persists today across South Asia.\n\nIn the Atharva Veda (~1200 BCE), turmeric is prescribed as a remedy for jaundice — treating the "yellow disease" with a yellow cure (the doctrine of signatures in action). Ayurveda classifies it as both bitter and astringent, used to balance all three doshas.\n\nBuddhist monks adopted turmeric for dyeing their robes — cheaper than saffron, readily available in South and Southeast Asia, and culturally appropriate for a monastic life of simplicity. The golden color of Buddhism is really the color of turmeric.\n\nMarco Polo encountered turmeric in China in 1280 and described it as "a vegetable that has all the properties of saffron, yet it is not really saffron." He was right about the color but wrong about everything else — they're completely unrelated plants.\n\nToday turmeric has undergone one of the most dramatic cultural transformations of any spice: from ancient sacred substance to modern wellness phenomenon. Curcumin supplements are a multi-billion dollar industry, though bioavailability remains the key challenge (this is where black pepper's piperine enters — increasing absorption by ~2000%).`,
+    medicine:'Curcumin is one of the most studied natural compounds on earth — over 15,000 published papers. Anti-inflammatory (inhibits NF-κB), antioxidant, neuroprotective (crosses blood-brain barrier), potential anti-cancer properties. The catch: bioavailability is extremely low without piperine (from black pepper) or lipid carriers. This is why the ancient Ayurvedic practice of combining turmeric with black pepper and ghee was pharmacologically brilliant millennia before modern science understood why.',
+    surprise:'The turmeric-pepper synergy is one of history\'s most elegant examples of traditional medicine being validated by modern science. Ayurvedic "golden milk" (turmeric + pepper + ghee/fat) perfectly solves curcumin\'s three bioavailability problems: piperine blocks liver metabolism, fat enables absorption, and heat increases solubility. Ancient Indian grandmothers were doing pharmacokinetics without knowing the word.'
+  },
+  {
+    id:'cardamom', emoji:'💚', name:'Cardamom', latin:'Elettaria cardamomum',
+    origin:'Western Ghats, India',
+    color:'#4a7c59',
+    teaser:'The Queen of Spices. From South Indian hills to Bedouin coffee to Scandinavian pastries — the most unexpectedly global spice.',
+    tags:['India','Arabia','Scandinavia','Coffee'],
+    etymology:[
+      {lang:'Sanskrit',word:'elā',script:'एला',note:'The ancient name — short and aromatic, like the spice itself'},
+      {lang:'Greek',word:'kardamōmon',script:'καρδάμωμον',note:'Possibly from Sanskrit — or a Dravidian root via trade'},
+      {lang:'Arabic',word:'hāl',script:'هال',note:'Central to Arabic coffee (qahwa) culture'},
+      {lang:'Persian',word:'hel',script:'هل',note:'Same root as Arabic — essential in Persian cuisine'},
+      {lang:'Tamil',word:'ēlam',script:'ஏலம்',note:'Dravidian — Kerala was called "ēlam" (cardamom land)'},
+      {lang:'Thai',word:'luk krawan',script:'ลูกกระวาน',note:'"Fruit of krawan" — used in Thai curries and medicine'},
+      {lang:'Swedish',word:'kardemumma',script:'kardemumma',note:'Via Latin — Sweden is the largest per-capita consumer!'},
+      {lang:'Hindi',word:'ilāychī',script:'इलायची',note:'From Sanskrit elā — the small green variety'},
+    ],
+    history:`Cardamom is called the "Queen of Spices" (pepper being the "King"), and it has one of the most surprising global journeys of any spice.\n\nNative to the evergreen forests of the Western Ghats in southern India, cardamom was traded to the Middle East by at least 2000 BCE. The ancient Egyptians chewed cardamom seeds to clean their teeth and sweeten their breath. The Greeks and Romans imported it as a perfume and digestive aid.\n\nBut cardamom's most transformative cultural role is in Arabic coffee. When coffee spread from Ethiopia to Yemen and then across the Islamic world (15th-16th centuries), cardamom became its inseparable companion. "Qahwa" (قهوة) with "hāl" (هال) is the essence of Bedouin hospitality — the cardamom pod is cracked into the coffee pot, and serving it is a ritual with specific protocols. In Saudi Arabia, cardamom imports exceed those of any other single spice.\n\nThe Scandinavian connection is equally unexpected. Vikings likely encountered cardamom in Constantinople, and it became embedded in Nordic baking culture. Today, Sweden and Norway consume more cardamom per capita than almost any country outside the Middle East. Swedish "kardemummabullar" (cardamom buns) are as culturally significant as cinnamon rolls.\n\nGuatemala — not India — is now the world's largest cardamom exporter. German coffee planters introduced it in the early 1900s, and Guatemalan highland conditions proved perfect.`,
+    medicine:'In Ayurveda, cardamom is "tridoshic" — it balances all three doshas (vata, pitta, kapha), which is rare. Used for digestive issues, respiratory problems, and as a detoxifier. In Unani medicine, it\'s considered a heart tonic. Modern research shows antioxidant, anti-inflammatory, and potential anti-cancer properties. It\'s also a natural breath freshener — the original purpose.',
+    surprise:'The name "Kerala" itself may derive from the Tamil word for cardamom land: "kēra" + "alam" (land of coconuts/spices). The ancient Greeks called the Malabar Coast "the land of cardamom." Even more remarkably, Scandinavian Vikings — not exactly known for their spice cuisine — fell so deeply in love with cardamom after encountering it in Byzantine Constantinople that Nordic countries remain among the world\'s top consumers 1,000 years later.'
+  },
+  {
+    id:'frankincense', emoji:'🪔', name:'Frankincense', latin:'Boswellia sacra',
+    origin:'Dhofar (Oman), Somalia, Yemen',
+    color:'#c9a96e',
+    teaser:'The tears of God. More valuable than gold in the ancient world. The resin that connected Pharaohs, prophets, and the Buddha.',
+    tags:['Arabia','Incense Route','Sacred','Biblical'],
+    etymology:[
+      {lang:'Arabic',word:'lubān',script:'لبان',note:'From "laban" (لبن) — milk. The white resin "weeps" like milk'},
+      {lang:'Hebrew',word:'levonah',script:'לְבוֹנָה',note:'Same Semitic root — white/milk. Appears in the Temple incense formula'},
+      {lang:'Old French',word:'franc encens',script:'franc encens',note:'"Pure/noble incense" — franc = true/free'},
+      {lang:'Greek',word:'líbanos',script:'λίβανος',note:'From Semitic lubān — entered Greek via Phoenician trade'},
+      {lang:'Sanskrit',word:'kunduru',script:'कुन्दुरु',note:'Borrowed — frankincense reached India via maritime trade'},
+      {lang:'Somali',word:'foox',script:'foox',note:'Indigenous — Somalia produces most of the world\'s supply'},
+      {lang:'Persian',word:'kondor',script:'کندر',note:'Related to Sanskrit — Persian Gulf trade connections'},
+      {lang:'Thai',word:'kam yaan',script:'กำยาน',note:'Generic "incense resin" — used in Buddhist ceremonies'},
+    ],
+    history:`Frankincense is the primordial sacred substance — burned by virtually every ancient civilization from Egypt to China. The Boswellia trees that produce it grow in some of the harshest environments on earth: the limestone cliffs of Dhofar in Oman, the arid coast of Somalia, and parts of Yemen. The resin "bleeds" from cuts in the bark — ancient peoples saw this as the tree weeping sacred tears.\n\nThe Incense Route was one of the ancient world's great trade arteries, running from Dhofar through Yemen, up the Arabian Peninsula to Gaza and Damascus. At its peak, this route moved an estimated 3,000 tons of frankincense per year. The kingdom of Saba (Sheba) built its legendary wealth on controlling this trade.\n\nIn the Hebrew Bible, frankincense (levonah) was a component of the sacred incense burned in the Temple (ketoret). In the New Testament, it's one of the three gifts of the Magi — along with gold and myrrh. The symbolism was precise: gold for a king, frankincense for a god, myrrh for a mortal who would die.\n\nEgyptian pharaohs burned frankincense to honor Ra. The Greek Oracle at Delphi inhaled its smoke. Roman emperors consumed tons of it. Buddhist temples across Asia burn it today. The common thread: the smoke rising upward was seen as prayers ascending — a universal metaphor across cultures.\n\nThe Dhofar region of Oman, source of the finest frankincense, is now a UNESCO World Heritage site. The Land of Frankincense archaeological sites preserve 5,000 years of this trade.`,
+    medicine:'Boswellic acids (the active compounds in frankincense) are potent anti-inflammatories — they inhibit 5-lipoxygenase (5-LOX), a key enzyme in inflammation. Clinical trials show promise for osteoarthritis, inflammatory bowel disease, and asthma. The resin has been used in Ayurveda (as "śallakī") for joint pain for millennia. Modern supplement form: Boswellia serrata extract.',
+    surprise:'When the Bible says the Magi brought frankincense, the economic subtext is staggering. In the 1st century, frankincense was worth more per weight than gold in many markets. The "three gifts" weren\'t symbolic trinkets — they were a fortune. One estimate suggests the Magi\'s gifts, at period prices, would be worth hundreds of thousands of dollars today. The Incense Route was the oil pipeline of the ancient world.'
+  },
+  {
+    id:'nutmeg', emoji:'🥜', name:'Nutmeg', latin:'Myristica fragrans',
+    origin:'Banda Islands, Indonesia',
+    color:'#7b3f00',
+    teaser:'The spice that caused a genocide and traded Manhattan. Ten tiny islands that changed the map of the world.',
+    tags:['Indonesia','Banda','Dutch VOC','Colonial'],
+    etymology:[
+      {lang:'Latin',word:'nux muscata',script:'nux muscāta',note:'"Musky nut" — the scent defined the name'},
+      {lang:'Arabic',word:'jawz aṭ-ṭīb',script:'جوز الطيب',note:'"Nut of fragrance" — poetic Arabic naming'},
+      {lang:'French',word:'noix muscade',script:'noix muscade',note:'From Latin — "musky nut"'},
+      {lang:'Sanskrit',word:'jātīphala',script:'जातीफल',note:'"True fruit" — jāti = genus/true + phala = fruit'},
+      {lang:'Malay',word:'buah pala',script:'buah pala',note:'Indigenous Malay name — the trees\' homeland'},
+      {lang:'Thai',word:'luk chan',script:'ลูกจันทน์',note:'From "chan" — sandalwood family (aromatic association)'},
+      {lang:'Chinese',word:'ròu dòu kòu',script:'肉豆蔻',note:'"Fleshy cardamom bean" — descriptive compound'},
+      {lang:'Dutch',word:'nootmuskaat',script:'nootmuskaat',note:'From Latin — the Dutch fought wars for this'},
+    ],
+    history:`Nutmeg's history is perhaps the darkest chapter in the story of spice. For millennia, nutmeg grew on exactly ten tiny islands — the Banda archipelago in eastern Indonesia. These volcanic specks, with a total area smaller than Manhattan, were the entire world's source.\n\nNutmeg reached Europe via Arab and Indian middlemen, growing more expensive at each step. By the Middle Ages, a bag of nutmeg in London could buy a house. Europeans believed nutmeg could cure plague, which drove prices even higher during the Black Death.\n\nThe Portuguese reached Banda in 1512 but couldn't establish control. The Dutch arrived in 1602 under the VOC and took a different approach: total domination. In 1621, VOC Governor-General Jan Pieterszoon Coen ordered the systematic massacre of the Bandanese people. Of approximately 15,000 inhabitants, an estimated 13,000-14,000 were killed, enslaved, or starved to death. The survivors were replaced with Dutch-owned spice plantations worked by enslaved people. It was genocide for a spice.\n\nThe most extraordinary footnote: the island of Run, the smallest of the Banda Islands, was held by the English. In the 1667 Treaty of Breda, the English traded Run to the Dutch in exchange for a distant, seemingly worthless island called Manhattan. The Dutch got their nutmeg monopoly. The English got New York.\n\nThe monopoly was eventually broken when a Frenchman smuggled nutmeg seedlings to Mauritius. Today, Grenada (the "Spice Island" of the Caribbean) is a major producer — it even has a nutmeg on its flag.`,
+    medicine:'Myristicin, the psychoactive compound in nutmeg, acts on the endocannabinoid system. In large doses (toxic — do NOT try), it causes hallucinations. In medicinal doses, nutmeg is used in Ayurveda for insomnia, digestive issues, and as a brain tonic. In Unani medicine, it\'s prescribed for male vitality. Modern research shows anti-inflammatory and hepatoprotective properties.',
+    surprise:'The Treaty of Breda (1667) is history\'s most lopsided spice deal: the English surrendered the nutmeg island of Run to the Dutch, receiving in return the island of Manhattan. At the time, Run was worth far more — it produced the most prized nutmeg in the world. The Dutch celebrated their victory. The English shrugged. Three and a half centuries later, Manhattan\'s real estate is worth over a trillion dollars. Run has a population of about 3,000 and no ATM.'
+  },
+  {
+    id:'vanilla', emoji:'🌿', name:'Vanilla', latin:'Vanilla planifolia',
+    origin:'Mesoamerica (Totonac people, Mexico)',
+    color:'#c4a35a',
+    teaser:'The only edible orchid fruit. Pollinated by a single bee species — until a 12-year-old enslaved boy cracked the secret.',
+    tags:['Mexico','Madagascar','Orchid','Americas'],
+    etymology:[
+      {lang:'Nahuatl',word:'tlīlxochitl',script:'tlīlxochitl',note:'"Black flower" — the Aztec name (tlīl = black + xochitl = flower)'},
+      {lang:'Spanish',word:'vainilla',script:'vainilla',note:'Diminutive of "vaina" (sheath/pod) — "little pod"'},
+      {lang:'Latin',word:'vāgīna',script:'vāgīna',note:'Root of "vaina" — originally meant "sheath/scabbard"'},
+      {lang:'French',word:'vanille',script:'vanille',note:'From Spanish — entered all European languages'},
+      {lang:'Arabic',word:'fānīlyā',script:'فانيليا',note:'Borrowed from European languages — a New World spice'},
+      {lang:'Thai',word:'wanila',script:'วานิลลา',note:'Borrowed from English/French — no indigenous word'},
+      {lang:'Chinese',word:'xiāng cǎo',script:'香草',note:'"Fragrant herb" — a native description rather than borrowing'},
+      {lang:'Malagasy',word:'lavanila',script:'lavanila',note:'From French — Madagascar is now the world\'s #1 producer'},
+    ],
+    history:`Vanilla is the only spice native to the Americas, and its story is one of the most remarkable in botany. The Totonac people of eastern Mexico were the first cultivators — in their mythology, vanilla grew from the blood of a princess who eloped with her forbidden lover and was killed by priests.\n\nThe Aztecs conquered the Totonacs and appropriated vanilla, combining it with chocolate in their royal drink "xocolātl." When Hernán Cortés brought chocolate to Spain in the 1520s, vanilla came with it. Europeans fell in love immediately.\n\nBut there was a problem: vanilla orchids that were transplanted outside Mexico refused to produce pods. For 300 years, no one could figure out why. Mexico maintained a natural monopoly because only the Melipona bee, native to Central America, could pollinate the vanilla orchid.\n\nIn 1841, on the island of Réunion (then Bourbon), a 12-year-old enslaved boy named Edmond Albius discovered that he could hand-pollinate vanilla flowers using a thin stick to lift the membrane separating male and female parts. His technique — still used worldwide today — was so simple that a child had solved what had stumped European botanists for three centuries.\n\nAlbius was never freed for his discovery, and was later imprisoned for theft. He died in poverty in 1880. Today, virtually all vanilla outside Mexico is pollinated by hand using his method. Madagascar, using Bourbon-variety vanilla and Albius's technique, now produces about 80% of the world's vanilla.`,
+    medicine:'Vanillin has demonstrated anxiolytic (anti-anxiety) properties in studies. The scent of vanilla activates the limbic system and can reduce stress markers. In traditional Mexican medicine, vanilla was used for digestive issues, fever, and as an aphrodisiac (a reputation it maintained in Europe). Some studies suggest anti-inflammatory and antioxidant properties.',
+    surprise:'Edmond Albius\'s story is one of history\'s cruelest ironies. An enslaved 12-year-old on a small island cracked a 300-year botanical mystery that European scientists couldn\'t solve, enabling a multi-billion dollar global industry. The colonial establishment tried to credit a French botanist instead. Albius received nothing — no freedom, no compensation, no recognition in his lifetime. Today, every vanilla bean from Madagascar to Tahiti to Uganda is pollinated using the gesture of a child slave\'s fingers.'
+  },
+  {
+    id:'ginger', emoji:'🫚', name:'Ginger', latin:'Zingiber officinale',
+    origin:'Maritime Southeast Asia',
+    color:'#c68c3c',
+    teaser:'The universal medicine. Every major healing tradition uses it. The root that connects Ayurveda, TCM, and your grandmother\'s remedy.',
+    tags:['Southeast Asia','Ayurveda','TCM','Universal'],
+    etymology:[
+      {lang:'Sanskrit',word:'śṛṅgavera',script:'शृङ्गवेर',note:'"Horn-body" — from the shape of the rhizome (śṛṅga = horn)'},
+      {lang:'Pali',word:'siṅgivera',script:'सिंगिवेर',note:'Variation of Sanskrit — the Buddhist trade network'},
+      {lang:'Greek',word:'zingíberis',script:'ζιγγίβερις',note:'From Sanskrit via Prakrit — Dioscorides wrote about it'},
+      {lang:'Arabic',word:'zanjabīl',script:'زنجبيل',note:'From Sanskrit — appears in the Quran (76:17) as a drink of Paradise'},
+      {lang:'Thai',word:'khing',script:'ขิง',note:'Proto-Tai root — ginger is foundational to Thai cuisine & medicine'},
+      {lang:'Chinese',word:'jiāng',script:'薑',note:'Ancient Chinese — Confucius reportedly ate ginger with every meal'},
+      {lang:'Tamil',word:'iñci',script:'இஞ்சி',note:'Dravidian root — may be the ultimate origin of all names'},
+      {lang:'Malay',word:'halia',script:'halia',note:'Austronesian root — ginger likely originated in this region'},
+    ],
+    history:`Ginger may be the most universally used spice-medicine in human history. It appears in the pharmacopoeias of every major traditional medicine system: Ayurveda, Traditional Chinese Medicine, Unani (Greco-Islamic), Kampo (Japanese), Jamu (Indonesian), and countless folk traditions.\n\nThe plant likely originated in Maritime Southeast Asia and was domesticated so long ago that wild ginger no longer exists — like turmeric, it's a fully human-dependent cultivar. This means ginger cultivation is one of the oldest continuous agricultural practices on earth.\n\nConfucius (551-479 BCE) reportedly never ate a meal without ginger. The Quran mentions ginger as a drink of the blessed in Paradise: "And they will be given to drink a cup whose mixture is of ginger" (76:17 — زنجبيل, zanjabīl). In Ayurveda, ginger is called "vishwabhesaj" (विश्वभेषज) — "the universal medicine."\n\nGinger was one of the first spices to reach Europe, arriving in the Roman world by the 1st century CE. It was so common in medieval England that it sat on the table alongside salt and pepper — a rarity for a tropical spice. Gingerbread originated in 11th-century Europe, introduced by Armenian monk Gregory of Nicopolis.\n\nThe word's journey is a linguistic fossil of trade history: probably from a Dravidian root (Tamil "iñci"), through Sanskrit "śṛṅgavera" (folk-etymologized as "horn-body"), to Prakrit, to Greek "zingíberis," to Latin "zingiber," to English "ginger." The Arabic "zanjabīl" took the Sanskrit route through Persian trade.`,
+    medicine:'Ginger\'s medicinal properties are among the best-validated in all of herbal medicine. Gingerols and shogaols are anti-inflammatory (inhibit COX-2), anti-nausea (as effective as dimenhydrinate in clinical trials), and aid digestion. Used for morning sickness, chemotherapy nausea, osteoarthritis, and dysmenorrhea. Ayurveda considers dried ginger (śuṇṭhī) and fresh ginger (ārdraka) as different medicines with different properties.',
+    surprise:'Ginger is mentioned in the Quran (Sura 76, Al-Insān, verse 17) as one of the flavors of Paradise: the righteous will drink from a cup mixed with zanjabīl (زنجبيل). This makes ginger one of the very few specific foods described in Islamic eschatology. The fact that an Arabian scripture celebrates a Southeast Asian root is itself a testament to how deeply the spice trade wove cultures together millennia before globalization had a name.'
+  },
+  {
+    id:'star-anise', emoji:'⭐', name:'Star Anise', latin:'Illicium verum',
+    origin:'Southern China & Northern Vietnam',
+    color:'#6b3a3a',
+    teaser:'The beautiful eight-pointed star that hides a modern medical miracle — the source of Tamiflu, the world\'s flu antiviral.',
+    tags:['China','Vietnam','Phở','Medicine'],
+    etymology:[
+      {lang:'Chinese',word:'bā jiǎo',script:'八角',note:'"Eight angles/corners" — the perfect description of the star shape'},
+      {lang:'Vietnamese',word:'đại hồi',script:'đại hồi',note:'"Great fennel" — essential ingredient in phở'},
+      {lang:'Thai',word:'poy kak',script:'โป๊ยกั๊ก',note:'From Teochew/Chinese "八角" (peh-kak) — linguistic fossil of Chinese trade'},
+      {lang:'Japanese',word:'sutā anisu',script:'スターアニス',note:'Borrowed from English — but "shikimi" (シキミ) is the toxic relative'},
+      {lang:'Hindi',word:'chakra phūl',script:'चक्र फूल',note:'"Wheel flower" — the star shape evokes a chakra'},
+      {lang:'Malay',word:'bunga lawang',script:'bunga lawang',note:'"Flower of lawang" — lawang may be from Chinese'},
+      {lang:'Arabic',word:'yānsūn najmī',script:'ينسون نجمي',note:'"Star anise" — najm = star. Direct translation'},
+      {lang:'French',word:'badiane',script:'badiane',note:'From Persian "bādiyān" — the Silk Road linguistic trail'},
+    ],
+    history:`Star anise is the quiet giant of the spice world — less famous than pepper or cinnamon, but arguably more consequential for the modern world. Native to the border region of southern China and northern Vietnam, this beautiful eight-pointed fruit has been used in Chinese cuisine and medicine for at least 3,000 years.\n\nIt's one of the five components of Chinese five-spice powder (五香粉, wǔ xiāng fěn), alongside Sichuan pepper, cassia, cloves, and fennel seeds. In Vietnamese cuisine, it's the backbone of phở — that deep, warming, unmistakable aroma is star anise.\n\nThe Thai name "poy kak" (โป๊ยกั๊ก) is a beautiful linguistic fossil: it comes directly from the Teochew Chinese pronunciation of 八角 (peh-kak), preserving in spoken Thai the sound of a Chinese trade word from centuries ago. This kind of etymological archaeology reveals invisible trade routes.\n\nBut star anise's most remarkable modern chapter began in 1996, when researchers discovered that shikimic acid — abundantly found in star anise — could be used to synthesize oseltamivir, marketed as Tamiflu. During the 2005 bird flu pandemic, global demand for star anise skyrocketed. China, which produces over 80% of the world's supply, suddenly found its cooking spice was a strategic pharmaceutical resource.\n\nThe 2009 H1N1 pandemic further strained supplies. Roche (Tamiflu's manufacturer) bought up so much star anise that prices quadrupled and there were genuine concerns about a global shortage of the spice.`,
+    medicine:'Shikimic acid from star anise is the precursor for oseltamivir (Tamiflu) — the world\'s primary antiviral for influenza. Star anise also contains anethole (antifungal, estrogenic), linalool (anxiolytic), and various antioxidants. In TCM, it warms the spleen, regulates qi, and relieves pain. CAUTION: Japanese star anise (Illicium anisatum) is highly toxic — never confuse them.',
+    surprise:'A common kitchen spice from southern China turned out to be the world\'s most important pharmaceutical precursor for fighting influenza. During the 2005 bird flu scare, Roche\'s Tamiflu production consumed 90% of China\'s star anise harvest. The price of star anise in Chinese markets quadrupled overnight. Grandmothers in Guangdong who\'d been buying it for pennies to make braised pork suddenly couldn\'t find any — because it was all being shipped to Swiss pharmaceutical labs. Phở suffered so that the world could have flu medicine.'
+  },
+  {
+    id:'sumac', emoji:'🔴', name:'Sumac', latin:'Rhus coriaria',
+    origin:'Mediterranean & Middle East',
+    color:'#8b2252',
+    teaser:'The forgotten acid. Before lemons reached the Mediterranean, this crimson berry was how the ancient world added sourness to food.',
+    tags:['Middle East','Mediterranean','Pre-Citrus','Za\'atar'],
+    etymology:[
+      {lang:'Arabic',word:'summāq',script:'سماق',note:'From Aramaic "summāqā" — meaning "red/dark red"'},
+      {lang:'Aramaic',word:'summāqā',script:'ܣܘܡܩܐ',note:'"The red one" — named purely for its color'},
+      {lang:'Hebrew',word:'sumak',script:'סומק',note:'Same Semitic root — "red"'},
+      {lang:'Turkish',word:'sumak',script:'sumak',note:'From Arabic — essential in Turkish cuisine'},
+      {lang:'Persian',word:'somāq',script:'سماق',note:'From Arabic — used in fesenjan and other dishes'},
+      {lang:'Greek',word:'soumáki',script:'σουμάκι',note:'Borrowed from Arabic/Turkish via Ottoman period'},
+      {lang:'Thai',word:'sumak',script:'ซูแมค',note:'Recent borrowing — not traditional in Thai cuisine'},
+      {lang:'Latin',word:'rhūs',script:'rhūs',note:'From Greek "rhoûs" — Pliny wrote about its uses'},
+    ],
+    history:`Sumac is the great unsung spice of the ancient world. Before citrus fruits arrived in the Mediterranean (lemons didn't reach Europe until the 1st century CE, and weren't common until much later), sumac was the primary source of sourness in Middle Eastern and Mediterranean cooking.\n\nRoman cooks used sumac extensively — Pliny the Elder describes it in his Natural History. It was so common that it was almost invisible, the way salt is today. When lemons and limes eventually became available, sumac quietly retreated from European kitchens but held its place in the Middle East.\n\nToday sumac is most famous as a component of za'atar (زعتر) — the blend of dried thyme, sesame seeds, and sumac that is arguably the most important spice mixture in Levantine cooking. Za'atar with olive oil on fresh bread is breakfast across Palestine, Lebanon, Syria, Jordan, and beyond.\n\nThe name tells its whole story: "summāq" comes from Aramaic "summāqā," meaning simply "red" or "dark red." This is a spice named entirely for how it looks — those deep crimson berries were so visually striking that their color became their identity.\n\nIn Palestinian cuisine, sumac is especially prized in musakhan — chicken roasted with sumac, onions, and pine nuts on taboon bread. It's the national dish of Palestine, and sumac is its soul.`,
+    medicine:'Sumac is extraordinarily high in antioxidants — higher ORAC value than most berries. Contains gallic acid, tannins, and flavonoids. Studies show anti-diabetic effects (reduces blood glucose), anti-inflammatory properties, and antimicrobial activity. Traditional Unani medicine uses it for diarrhea, fever, and digestive issues. The tannins also make it a traditional leather-tanning agent — "tanning" and "tannin" come from the same root.',
+    surprise:'Before lemons existed in Mediterranean kitchens, sumac was "the acid." Romans, Greeks, Persians, and Mesopotamians all used it where we\'d use lemon juice today. When citrus finally arrived and conquered European cooking, sumac was forgotten in the West almost overnight — but it never left the Middle East, where it remains essential. Next time you squeeze lemon on your food, you\'re performing a cultural replacement that happened about 1,500 years ago.'
+  }
+];
+
+// Active routes
+let activeRoutes = new Set();
+
+function toggleRoute(route) {
+  if (route === 'all') {
+    const allActive = ['maritime','silk','incense','portuguese'].every(r => activeRoutes.has(r));
+    if (allActive) { activeRoutes.clear(); } else { activeRoutes = new Set(['maritime','silk','incense','portuguese']); }
+  } else {
+    if (activeRoutes.has(route)) activeRoutes.delete(route); else activeRoutes.add(route);
+  }
+  updateRoutes();
+}
+
+function updateRoutes() {
+  document.querySelectorAll('.route').forEach(r => {
+    const name = r.dataset.route;
+    r.style.opacity = activeRoutes.has(name) ? '0.8' : '0';
+    r.style.transition = 'opacity 0.6s';
+  });
+  document.querySelectorAll('.route-btn').forEach(btn => {
+    const r = btn.dataset.route;
+    if (r === 'all') {
+      btn.classList.toggle('active', activeRoutes.size === 4);
+    } else {
+      btn.classList.toggle('active', activeRoutes.has(r));
+    }
+  });
+  // Animate route dash
+  document.querySelectorAll('.route').forEach(r => {
+    if (activeRoutes.has(r.dataset.route)) {
+      const len = r.getTotalLength();
+      r.style.strokeDasharray = len;
+      r.style.strokeDashoffset = len;
+      r.style.animation = 'none';
+      r.offsetHeight; // reflow
+      r.style.animation = `drawRoute 2s ease forwards`;
+    }
+  });
+}
+
+// Build spice grid
+function buildGrid() {
+  const grid = document.getElementById('spiceGrid');
+  grid.innerHTML = SPICES.map(s => `
+    <div class="spice-card" style="--card-color:${s.color}" onclick="openSpice('${s.id}')">
+      <div class="spice-emoji">${s.emoji}</div>
+      <div class="spice-name">${s.name}</div>
+      <div class="spice-latin">${s.latin}</div>
+      <div class="spice-origin">📍 ${s.origin}</div>
+      <div class="spice-teaser">${s.teaser}</div>
+      <div class="spice-tags">${s.tags.map(t => `<span class="spice-tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function openSpice(id) {
+  const s = SPICES.find(x => x.id === id);
+  if (!s) return;
+  const modal = document.getElementById('modal');
+  const histParagraphs = s.history.split('\n\n').map(p => `<p style="margin-bottom:14px">${p}</p>`).join('');
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-emoji">${s.emoji}</div>
+    <div class="modal-title">${s.name}</div>
+    <div class="modal-latin">${s.latin} · ${s.origin}</div>
+
+    <div class="modal-section">
+      <h3>🗺️ The Journey</h3>
+      ${histParagraphs}
+    </div>
+
+    <div class="modal-section">
+      <h3>🌍 The Word — Across Languages</h3>
+      <div class="etym-grid">
+        ${s.etymology.map(e => `
+          <div class="etym-item">
+            <div class="etym-lang">${e.lang}</div>
+            <div class="etym-script">${e.script}</div>
+            <div class="etym-word">${e.word}</div>
+            <div class="etym-note">${e.note}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h3>🧪 Medicine & Science</h3>
+      <p>${s.medicine}</p>
+    </div>
+
+    <div class="modal-section">
+      <h3>✨ The Surprise</h3>
+      <div class="quote-block">${s.surprise}</div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Background particles (spice dust)
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let particles = [];
+const COLORS = ['#e6a817','#d2691e','#c9a96e','#8b4513','#e8b004','#4a7c59','#7b3f00'];
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize);
+resize();
+
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 0.5,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.2 - 0.1,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    alpha: Math.random() * 0.4 + 0.1
+  });
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+
+// Route draw animation
+const style = document.createElement('style');
+style.textContent = `@keyframes drawRoute{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}`;
+document.head.appendChild(style);
+
+buildGrid();
+animate();
+
+// Auto-show all routes after a delay
+setTimeout(() => toggleRoute('all'), 1500);
+</script>
+</body>
+</html>
